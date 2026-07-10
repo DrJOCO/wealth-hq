@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wealth HQ</title>
+<link rel="stylesheet" href="./assets/styles/dashboard.css?v=20260710">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="./assets/scripts/finance-core.js?v=20260710"></script>
+<script src="./assets/scripts/tax-data.js?v=20260710"></script>
+<script src="./assets/scripts/tax-engine.js?v=20260710"></script>
+<script src="./assets/scripts/travel-core.js?v=20260710"></script>
+<script src="./data/defaults.js?v=20260710"></script>
+<script src="./data/local.js?v=20260710"></script>
+</head>
+<body>
+
+<div id="pinGate" class="pin-gate" aria-hidden="true">
+  <div class="pin-card">
+    <h1>Wealth HQ</h1>
+    <p>This privacy screen discourages casual viewing, but it does not encrypt or secure the financial data stored in this browser.</p>
+    <div class="pin-row">
+      <label class="sr-only" for="pinInput">Four-digit privacy PIN</label>
+      <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" id="pinInput" placeholder="PIN" aria-label="Four-digit privacy PIN">
+      <button class="btn btn-gold" onclick="unlockWithPin()">Unlock</button>
+    </div>
+    <div id="pinError" class="pin-error"></div>
+  </div>
+</div>
+
+<div id="appShell" class="locked">
+<header>
+  <div class="logo">Wealth<span>HQ</span></div>
+  <nav id="mainNav" aria-label="Primary dashboard sections">
+    <button class="active" data-section="overview" onclick="showSection('overview', this)">🏛️ Overview</button>
+    <button data-section="budget" onclick="showSection('budget', this)">💰 Budget</button>
+    <button data-section="cashflow" onclick="showSection('cashflow', this)">🗓️ Calendar</button>
+    <button data-section="networth" onclick="showSection('networth', this)">📊 Net Worth</button>
+    <button data-section="taxes" onclick="showSection('taxes', this)">🧾 Tax Planner</button>
+    <button data-section="scenario" onclick="showSection('scenario', this)">🔮 Scenario</button>
+    <button data-section="goals" onclick="showSection('goals', this)">🎯 Goals</button>
+    <button data-section="retirement" onclick="showSection('retirement', this)">🏁 Retirement</button>
+    <button data-section="vacation" onclick="showSection('vacation', this)">✈️ Vacation</button>
+    <button data-section="export" onclick="showSection('export', this)">📤 Export</button>
+  </nav>
+</header>
+
+<main>
+
+<!-- ============================
+     SECTION 1: OVERVIEW
+     ============================ -->
+<section id="overview" class="section active">
+  <div class="section-header overview-heading">
+    <div>
+      <h2>Household <span style="color:var(--gold)">Command Center</span></h2>
+      <p>Decision-first snapshot across cash flow, taxes, balance sheet progress, and long-range planning.</p>
+    </div>
+    <div class="badge overview-live-badge">Live snapshot</div>
+  </div>
+
+  <div class="overview-hero">
+    <div class="card overview-hero-panel">
+      <div class="overview-eyebrow">Phase 1</div>
+      <h3>See the month clearly before you optimize the year.</h3>
+      <p>The overview now acts like a command desk: what is healthy, what needs attention, and which section to open next.</p>
+      <div class="overview-hero-actions">
+        <button class="btn btn-gold" onclick="openSection('budget')">Review Budget</button>
+        <button class="btn btn-outline" onclick="openSection('taxes')">Review Taxes</button>
+      </div>
+    </div>
+    <div id="overviewHeroStats" class="overview-kpis"></div>
+  </div>
+
+  <div class="overview-command">
+    <div class="card">
+      <div class="flex-between mb-16">
+        <h3>Quarterback View</h3>
+        <button class="btn btn-outline btn-sm" onclick="openSection('overview')">Refresh Overview</button>
+      </div>
+      <div id="overviewBriefing" class="overview-briefing-grid"></div>
+    </div>
+
+    <div class="card">
+      <div class="flex-between mb-16">
+        <h3>Recommended Actions</h3>
+        <button class="btn btn-outline btn-sm" onclick="openSection('export')">Snapshots</button>
+      </div>
+      <div id="overviewActions" class="overview-action-list"></div>
+    </div>
+  </div>
+
+  <div class="overview-grid">
+    <div class="overview-main-grid">
+      <div class="card">
+      <div class="flex-between mb-16">
+        <h3>Cash Flow Snapshot</h3>
+        <button class="btn btn-outline btn-sm" onclick="openSection('budget')">Open Budget</button>
+      </div>
+      <div id="overviewBudget"></div>
+    </div>
+
+    <div class="card">
+      <div class="flex-between mb-16">
+        <h3>Balance Sheet</h3>
+        <button class="btn btn-outline btn-sm" onclick="openSection('networth')">Open Net Worth</button>
+      </div>
+      <div id="overviewNetworth"></div>
+    </div>
+
+    <div class="card">
+      <div class="flex-between mb-16">
+        <h3>Tax Position</h3>
+        <button class="btn btn-outline btn-sm" onclick="openSection('taxes')">Open Tax Planner</button>
+      </div>
+      <div id="overviewTaxes"></div>
+    </div>
+
+    <div class="card">
+      <div class="flex-between mb-16">
+        <h3>Travel Runway</h3>
+        <button class="btn btn-outline btn-sm" onclick="openSection('vacation')">Open Vacation</button>
+      </div>
+      <div id="overviewVacation"></div>
+    </div>
+    </div>
+
+    <div class="overview-rail">
+      <div class="card">
+      <div class="flex-between mb-16">
+        <h3>Next Chapter</h3>
+        <button class="btn btn-outline btn-sm" onclick="openSection('scenario')">Open Scenario</button>
+      </div>
+      <div id="overviewScenario"></div>
+    </div>
+
+    <div class="card">
+      <div class="flex-between mb-16">
+        <h3>Goals Runway</h3>
+        <button class="btn btn-outline btn-sm" onclick="openSection('goals')">Open Goals</button>
+      </div>
+      <div id="overviewGoals"></div>
+    </div>
+
+    <div class="card">
+      <div class="flex-between mb-16">
+        <h3>Retirement Track</h3>
+        <button class="btn btn-outline btn-sm" onclick="openSection('retirement')">Open Retirement</button>
+      </div>
+      <div id="overviewRetirement"></div>
+    </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================
+     SECTION 2: BUDGET (Ramit Sethi)
+     ============================ -->
+<section id="budget" class="section">
+  <div class="section-header">
+    <h2>Conscious <span style="color:var(--gold)">Spending Plan</span></h2>
+    <p>Ramit Sethi's framework: Fixed Costs 50–60% · Investments 10% · Savings 5–10% · Guilt-Free Spending 20–35%</p>
+  </div>
+
+  <div class="card">
+    <h3>Monthly Take-Home Income</h3>
+    <div class="grid-2">
+      <div>
+        <label>Your Monthly Net Income ($)</label>
+        <input type="number" id="income1" placeholder="5000" oninput="calcBudget()">
+      </div>
+      <div>
+        <label>Spouse Monthly Net Income ($) <span style="color:var(--muted);font-size:0.75rem">optional</span></label>
+        <input type="number" id="income2" placeholder="3000" oninput="calcBudget()">
+      </div>
+    </div>
+    <div class="mt-16">
+      <div class="grid-3">
+        <div class="stat" style="display:inline-block;min-width:200px">
+          <div class="lbl">Recurring Additional Income</div>
+          <div class="val" id="extraIncomeTotal">$0</div>
+        </div>
+        <div class="stat" style="display:inline-block;min-width:200px">
+          <div class="lbl">One-Time Income Tracked</div>
+          <div class="val" id="oneTimeIncomeTotal">$0</div>
+        </div>
+        <div class="stat" style="display:inline-block;min-width:200px">
+          <div class="lbl">Combined Monthly Take-Home</div>
+          <div class="val gold" id="totalIncome">$0</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Additional Income <span style="color:var(--muted);font-weight:400;font-size:0.7rem">(side jobs, stocks, HYSA interest)</span></h3>
+    <div id="additionalIncomeItems"></div>
+    <button class="btn btn-outline btn-sm mt-16" onclick="addIncomeItem()">+ Add Income Source</button>
+    <div class="alert alert-info mt-16" style="font-size:0.8rem">
+      Mark entries as `Monthly` if they should count toward take-home income. Mark them `One-Time` to track windfalls without inflating the monthly budget.
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <!-- Fixed Costs -->
+    <div class="card">
+      <h3>🏠 Fixed Costs <span style="color:var(--muted);font-weight:400;font-size:0.7rem">(Target: 50–60%)</span></h3>
+      <div id="fixedItems"></div>
+      <button class="btn btn-outline btn-sm mt-16" onclick="addExpense('fixed')">+ Add Item</button>
+      <div class="progress-wrap mt-16">
+        <div class="progress-label"><span>Fixed Costs</span><span id="fixedPct">0%</span></div>
+        <div class="progress-bar"><div class="progress-fill fill-blue" id="fixedBar" style="width:0%"></div></div>
+      </div>
+      <div style="font-family:var(--font-mono);font-size:1rem;margin-top:10px;">Total: <span id="fixedTotal" class="mono" style="color:var(--blue)">$0</span></div>
+    </div>
+
+    <!-- Investments -->
+    <div class="card">
+      <h3>📈 Investments <span style="color:var(--muted);font-weight:400;font-size:0.7rem">(Target: ≥10%)</span></h3>
+      <div id="investItems"></div>
+      <button class="btn btn-outline btn-sm mt-16" onclick="addExpense('invest')">+ Add Item</button>
+      <div class="progress-wrap mt-16">
+        <div class="progress-label"><span>Investments</span><span id="investPct">0%</span></div>
+        <div class="progress-bar"><div class="progress-fill fill-green" id="investBar" style="width:0%"></div></div>
+      </div>
+      <div style="font-family:var(--font-mono);font-size:1rem;margin-top:10px;">Total: <span id="investTotal" class="mono" style="color:var(--green)">$0</span></div>
+    </div>
+
+    <!-- Savings -->
+    <div class="card">
+      <h3>💵 Savings <span style="color:var(--muted);font-weight:400;font-size:0.7rem">(Target: 5–10%)</span></h3>
+      <div id="savingsItems"></div>
+      <button class="btn btn-outline btn-sm mt-16" onclick="addExpense('savings')">+ Add Item</button>
+      <div class="progress-wrap mt-16">
+        <div class="progress-label"><span>Savings</span><span id="savingsPct">0%</span></div>
+        <div class="progress-bar"><div class="progress-fill fill-gold" id="savingsBar" style="width:0%"></div></div>
+      </div>
+      <div style="font-family:var(--font-mono);font-size:1rem;margin-top:10px;">Total: <span id="savingsTotal" class="mono" style="color:var(--gold)">$0</span></div>
+    </div>
+
+    <!-- Guilt-Free Spending -->
+    <div class="card">
+      <h3>🎉 Guilt-Free Spending <span style="color:var(--muted);font-weight:400;font-size:0.7rem">(Target: 20–35%)</span></h3>
+      <div id="funItems"></div>
+      <button class="btn btn-outline btn-sm mt-16" onclick="addExpense('fun')">+ Add Item</button>
+      <div class="progress-wrap mt-16">
+        <div class="progress-label"><span>Guilt-Free</span><span id="funPct">0%</span></div>
+        <div class="progress-bar"><div class="progress-fill fill-red" id="funBar" style="width:0%"></div></div>
+      </div>
+      <div style="font-family:var(--font-mono);font-size:1rem;margin-top:10px;">Total: <span id="funTotal" class="mono" style="color:var(--red)">$0</span></div>
+    </div>
+  </div>
+
+  <!-- Summary -->
+  <div class="card" id="budgetSummary">
+    <h3>Budget Summary</h3>
+    <div class="grid-4" id="budgetStats"></div>
+    <div id="budgetAlerts" style="margin-top:16px;"></div>
+  </div>
+</section>
+
+<!-- ============================
+     SECTION 3: CASH FLOW CALENDAR
+     ============================ -->
+<section id="cashflow" class="section">
+  <div class="section-header">
+    <h2>Cash Flow <span style="color:var(--gold)">Calendar</span></h2>
+    <p>Place recurring income, bills, and one-time hits on a monthly timeline so you can see crunch points before they happen.</p>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h3>Month Setup</h3>
+      <div class="grid-2">
+        <div>
+          <label>Calendar Month</label>
+          <input type="month" id="cashflowMonth" onchange="calcCashflow()">
+        </div>
+        <div>
+          <label>Starting Cash ($)</label>
+          <input type="number" id="cashflowStartingCash" placeholder="0" oninput="calcCashflow()">
+        </div>
+      </div>
+      <div class="alert alert-info mt-16">
+        Use separate rows for multiple paychecks. Quarterly, annual, and one-time items use the anchor month you choose in each event row.
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Month Snapshot</h3>
+      <div id="cashflowSummary">
+        <div class="alert alert-info">Add recurring events below to see inflows, outflows, and your lowest cash point for the selected month.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Recurring Events</h3>
+    <div id="cashflowEvents"></div>
+    <button class="btn btn-outline btn-sm mt-16" onclick="addCashflowEvent()">+ Add Event</button>
+  </div>
+
+  <div class="card">
+    <h3>Timeline</h3>
+    <div id="cashflowTimeline">
+      <div class="alert alert-info">Your sorted monthly event timeline will appear here.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================
+     SECTION 4: NET WORTH
+     ============================ -->
+<section id="networth" class="section">
+  <div class="section-header">
+    <h2>Net Worth <span style="color:var(--gold)">Tracker</span></h2>
+    <p>Assets − Liabilities = Your Net Worth</p>
+  </div>
+
+  <div class="grid-3" style="margin-bottom:20px;">
+    <div class="stat">
+      <div class="lbl">Total Assets</div>
+      <div class="val pos" id="totalAssets">$0</div>
+    </div>
+    <div class="stat">
+      <div class="lbl">Total Liabilities</div>
+      <div class="val neg" id="totalLiabilities">$0</div>
+    </div>
+    <div class="stat">
+      <div class="lbl">Net Worth</div>
+      <div class="val gold" id="netWorth">$0</div>
+    </div>
+  </div>
+
+  <!-- Historical Chart -->
+  <div class="card" style="margin-bottom:20px;">
+    <div class="flex-between mb-16">
+      <h3>📈 Net Worth by Year</h3>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+        <div style="display:flex;gap:12px;align-items:center;">
+          <span style="display:inline-flex;align-items:center;gap:5px;font-size:0.75rem;color:var(--muted)"><span style="width:12px;height:12px;background:rgba(62,207,142,0.6);display:inline-block;border-radius:3px"></span>Assets</span>
+          <span style="display:inline-flex;align-items:center;gap:5px;font-size:0.75rem;color:var(--muted)"><span style="width:12px;height:12px;background:rgba(247,91,91,0.55);display:inline-block;border-radius:3px"></span>Liabilities</span>
+          <span style="display:inline-flex;align-items:center;gap:5px;font-size:0.75rem;color:var(--muted)"><span style="width:24px;height:3px;background:#c9a84c;display:inline-block;border-radius:2px"></span>Net Worth</span>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="openEditHistory()" style="font-size:0.75rem;padding:4px 10px">✏️ Edit History</button>
+      </div>
+    </div>
+    <div style="position:relative;height:320px;">
+      <canvas id="nwChart"></canvas>
+      <div id="nwChartFallback" class="alert alert-info" style="display:none;margin:0;height:100%;align-content:center;"></div>
+    </div>
+    <div id="nwYoY" style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;"></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="flex-between mb-16">
+        <h3>💚 Assets</h3>
+        <button class="btn btn-outline btn-sm" onclick="addNW('asset')">+ Add Asset</button>
+      </div>
+      <table>
+        <thead><tr><th>Description</th><th>Category</th><th>Value</th><th style="width:90px;text-align:center">Actions</th></tr></thead>
+        <tbody id="assetTable"><tr><td colspan="4" style="color:var(--muted);text-align:center;padding:20px;">No assets added yet</td></tr></tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="flex-between mb-16">
+        <h3>🔴 Liabilities</h3>
+        <button class="btn btn-outline btn-sm" onclick="addNW('liability')">+ Add Liability</button>
+      </div>
+      <table>
+        <thead><tr><th>Description</th><th>Category</th><th>Balance</th><th style="width:90px;text-align:center">Actions</th></tr></thead>
+        <tbody id="liabilityTable"><tr><td colspan="4" style="color:var(--muted);text-align:center;padding:20px;">No liabilities added yet</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============================
+     SECTION 4: TAX PLANNER
+     ============================ -->
+<section id="taxes" class="section">
+  <div class="section-header">
+    <h2>Tax <span style="color:var(--gold)">Planner</span></h2>
+    <p>Educational planning estimate for federal taxes and California community-property scenarios. Verify filing decisions with current IRS/FTB guidance or a tax professional.</p>
+  </div>
+
+  <div class="card">
+    <h3>Filing Info</h3>
+    <div class="grid-3">
+      <div>
+        <label>Tax Year</label>
+        <select id="taxYear" onchange="calcTaxes()">
+          <option value="2024">2024</option>
+          <option value="2025" selected>2025</option>
+          <option value="2026">2026</option>
+        </select>
+      </div>
+      <div>
+        <label>Filing Status</label>
+        <select id="filingStatus" onchange="calcTaxes()">
+          <option value="mfj">Married Filing Jointly</option>
+          <option value="mfs" selected>Married Filing Separately</option>
+          <option value="single">Single</option>
+        </select>
+      </div>
+      <div>
+        <label>State</label>
+        <select id="stateSelect" onchange="calcTaxes()">
+          <option value="CA" selected>California</option>
+          <option value="other">Other State</option>
+        </select>
+      </div>
+    </div>
+    <div id="communityPropNote" class="alert alert-info mt-16">
+      ⚖️ <strong>Simplified CA community-property model:</strong> This estimate assumes all entered wages and shared deductions are community property. It does not model separate-property income, reimbursement agreements, Form 8958 allocations, AMT, NIIT, or every credit.
+    </div>
+    <div class="alert alert-warn mt-16">
+      <strong>Planning use only.</strong> Rules last reviewed July 9, 2026. This tool intentionally excludes deductions or credits that cannot be supported from the inputs below.
+    </div>
+    <div id="taxYearStateNote" class="alert alert-info mt-16" style="display:none"></div>
+  </div>
+
+  <div class="grid-2">
+    <!-- Your Income -->
+    <div class="card">
+      <h3>👤 Your Income</h3>
+      <div class="mb-16">
+        <label>Gross Annual Income ($)</label>
+        <input type="number" id="myGross" placeholder="120000" oninput="calcTaxes()">
+      </div>
+      <div class="mb-16">
+        <label>Federal Tax Withheld YTD ($)</label>
+        <input type="number" id="myFedWithheld" placeholder="18000" oninput="calcTaxes()">
+      </div>
+      <div class="mb-16">
+        <label>State Tax Withheld YTD ($)</label>
+        <input type="number" id="myStateWithheld" placeholder="8000" oninput="calcTaxes()">
+      </div>
+      <div>
+        <label>Pay Periods Remaining This Year</label>
+        <input type="number" id="myPayPeriods" placeholder="12" oninput="calcTaxes()">
+      </div>
+    </div>
+
+    <!-- Spouse Income -->
+    <div class="card" id="spouseIncomeCard">
+      <h3>👤 Spouse Income</h3>
+      <div class="mb-16">
+        <label>Gross Annual Income ($)</label>
+        <input type="number" id="spouseGross" placeholder="80000" oninput="calcTaxes()">
+      </div>
+      <div class="mb-16">
+        <label>Federal Tax Withheld YTD ($)</label>
+        <input type="number" id="spouseFedWithheld" placeholder="10000" oninput="calcTaxes()">
+      </div>
+      <div class="mb-16">
+        <label>State Tax Withheld YTD ($)</label>
+        <input type="number" id="spouseStateWithheld" placeholder="5000" oninput="calcTaxes()">
+      </div>
+      <div>
+        <label>Pay Periods Remaining This Year</label>
+        <input type="number" id="spousePayPeriods" placeholder="12" oninput="calcTaxes()">
+      </div>
+    </div>
+  </div>
+
+  <!-- Dependent -->
+  <div class="card">
+    <h3>👶 Dependent &amp; Child Tax Credit</h3>
+    <div class="alert alert-info mb-16">
+      Only one spouse can claim a dependent on separate returns. The year-specific Child Tax Credit and California dependent credit are assigned to that return. The dependent-care credit is generally unavailable for MFS unless the IRS living-apart exception applies.
+    </div>
+    <div class="grid-4">
+      <div>
+        <label>Number of Qualifying Children</label>
+        <input type="number" id="numChildren" placeholder="1" min="0" max="10" oninput="calcTaxes()">
+      </div>
+      <div>
+        <label>Who Claims the Dependent(s)?</label>
+        <select id="dependentClaimant" onchange="calcTaxes()">
+          <option value="me">You claim the dependent(s)</option>
+          <option value="spouse">Spouse claims the dependent(s)</option>
+          <option value="none">Neither (no dependents)</option>
+        </select>
+      </div>
+      <div>
+        <label>Child/Dependent Care Expenses ($) <span style="color:var(--muted);font-size:0.72rem">daycare, after-school</span></label>
+        <input type="number" id="childCareExp" placeholder="3000" oninput="calcTaxes()">
+      </div>
+      <div>
+        <label>MFS Dependent-Care Exception</label>
+        <select id="cdccMfsException" onchange="calcTaxes()">
+          <option value="no" selected>No / not verified</option>
+          <option value="yes">Yes — lived apart and qualify</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pre-Tax / Above-the-Line -->
+  <div class="card">
+    <h3>📉 Above-the-Line Deductions <span style="color:var(--muted);font-weight:400;font-size:0.72rem">(reduce AGI before itemizing)</span></h3>
+    <div class="grid-3">
+      <div>
+        <label>Your 401(k)/403(b)/457 Contributions ($) <span id="workplacePlanLimitLabel" style="color:var(--muted);font-size:0.72rem">2025 max: $23,500 each</span></label>
+        <input type="number" id="my401k" placeholder="23500" oninput="calcTaxes()">
+      </div>
+      <div>
+        <label>Spouse 401(k)/403(b) Contributions ($)</label>
+        <input type="number" id="spouse401k" placeholder="0" oninput="calcTaxes()">
+      </div>
+      <div>
+        <label>HSA Contributions — Combined ($) <span id="hsaLimitLabel" style="color:var(--muted);font-size:0.72rem">2025 family max: $8,550</span></label>
+        <input type="number" id="myHSA" placeholder="8550" oninput="calcTaxes()">
+      </div>
+      <div>
+        <label>Eligible Student Loan Interest ($) <span style="color:var(--muted);font-size:0.72rem">from IRS worksheet; unavailable for MFS</span></label>
+        <input type="number" id="mySLI" placeholder="2500" oninput="calcTaxes()">
+      </div>
+      <div>
+        <label>Traditional IRA Contributions ($) <span id="iraLimitLabel" style="color:var(--muted);font-size:0.72rem">2025 max: $7,000 each</span></label>
+        <input type="number" id="iraContrib" placeholder="7000" oninput="calcTaxes()">
+      </div>
+      <div>
+        <label>IRA Deduction Eligibility</label>
+        <select id="iraDeductibleConfirmed" onchange="calcTaxes()">
+          <option value="no" selected>Not verified — do not deduct</option>
+          <option value="yes">Verified deductible via IRS worksheet</option>
+        </select>
+      </div>
+      <div>
+        <label>Self-Employment Tax Deduction ($) <span style="color:var(--muted);font-size:0.72rem">if self-employed</span></label>
+        <input type="number" id="seDeduction" placeholder="0" oninput="calcTaxes()">
+      </div>
+      <div>
+        <label>Net Capital Loss Deduction ($) <span style="color:var(--muted);font-size:0.72rem">$1,500 MFS / $3,000 otherwise</span></label>
+        <input type="number" id="capLoss" placeholder="0" oninput="calcTaxes()">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>🧠 Strategy Inputs <span style="color:var(--muted);font-weight:400;font-size:0.72rem">(used for comparison ideas below)</span></h3>
+    <div class="grid-3">
+      <div>
+        <label>Extra Workplace Plan Contribution ($)</label>
+        <input type="number" id="taxStrategyExtra401k" placeholder="5000" oninput="calcTaxes()">
+      </div>
+      <div>
+        <label>Extra HSA Contribution ($)</label>
+        <input type="number" id="taxStrategyExtraHSA" placeholder="1000" oninput="calcTaxes()">
+      </div>
+      <div>
+        <label>Extra IRA Contribution ($)</label>
+        <input type="number" id="taxStrategyExtraIRA" placeholder="1000" oninput="calcTaxes()">
+      </div>
+      <div>
+        <label>Extra Taxable Income ($) <span style="color:var(--muted);font-size:0.72rem">bonus, RSUs, side work</span></label>
+        <input type="number" id="taxStrategyExtraIncome" placeholder="10000" oninput="calcTaxes()">
+      </div>
+      <div>
+        <label>Months Left in Tax Year</label>
+        <input type="number" id="taxStrategyMonthsLeft" placeholder="Auto" oninput="calcTaxes()">
+      </div>
+      <div>
+        <label>Strategy Notes</label>
+        <div class="alert alert-info" style="margin:0">
+          These comparisons use your current estimated marginal rates. They are directional planning tools, not filed-return amounts.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Itemized vs Standard toggle -->
+  <div class="card">
+    <h3>📋 Deduction Method</h3>
+    <div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;">
+      <button id="btnItemized" class="btn btn-gold" onclick="setDeductionMode('itemized')">Itemized Deductions</button>
+      <button id="btnStandard" class="btn btn-outline" onclick="setDeductionMode('standard')">Standard Deduction</button>
+      <button id="btnBoth" class="btn btn-outline" onclick="setDeductionMode('both')">Compare Both</button>
+    </div>
+    <div id="itemizedSection">
+      <div class="alert alert-info mb-16">
+        ⚠️ <strong>MFS Itemized Rule:</strong> If one spouse itemizes, the other spouse <em>must also itemize</em> — even if their itemized total is less than the standard deduction. This is a key MFS consideration.
+      </div>
+
+      <!-- Real Estate / Property Tax -->
+      <div style="border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:16px;">
+        <div style="font-size:0.8rem;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:14px;">🏠 Real Estate &amp; Home</div>
+        <div class="grid-3">
+          <div>
+            <label>Property Tax Paid ($) <span id="saltCapHint" style="color:var(--muted);font-size:0.72rem">SALT cap: $5K MFS / $10K others</span></label>
+            <input type="number" id="propTax" placeholder="14000" oninput="calcTaxes()">
+          </div>
+          <div>
+            <label>State Income Tax / Sales Tax ($) <span style="color:var(--muted);font-size:0.72rem">part of SALT cap</span></label>
+            <input type="number" id="stateTaxPaid" placeholder="8000" oninput="calcTaxes()">
+          </div>
+          <div>
+            <label>Mortgage Interest Paid ($) <span style="color:var(--muted);font-size:0.72rem">up to $750K loan</span></label>
+            <input type="number" id="mortgageInt" placeholder="20000" oninput="calcTaxes()">
+          </div>
+          <div>
+            <label>Mortgage Points Paid ($) <span style="color:var(--muted);font-size:0.72rem">at origination</span></label>
+            <input type="number" id="mortgagePoints" placeholder="0" oninput="calcTaxes()">
+          </div>
+          <div class="alert alert-info" style="margin:0">
+            PMI is not treated as deductible. A qualifying home-office deduction belongs in business calculations rather than Schedule A and should be reflected in the self-employment input above.
+          </div>
+        </div>
+      </div>
+
+      <!-- Medical -->
+      <div style="border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:16px;">
+        <div style="font-size:0.8rem;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:14px;">🏥 Medical &amp; Dental</div>
+        <div class="grid-3">
+          <div>
+            <label>Unreimbursed Medical Expenses ($) <span style="color:var(--muted);font-size:0.72rem">only amount >7.5% AGI is deductible</span></label>
+            <input type="number" id="medicalExp" placeholder="0" oninput="calcTaxes()">
+          </div>
+          <div>
+            <label>Health Insurance Premiums ($) <span style="color:var(--muted);font-size:0.72rem">if not employer-paid</span></label>
+            <input type="number" id="healthPrem" placeholder="0" oninput="calcTaxes()">
+          </div>
+          <div>
+            <label>Long-Term Care Insurance ($)</label>
+            <input type="number" id="ltcPrem" placeholder="0" oninput="calcTaxes()">
+          </div>
+        </div>
+      </div>
+
+      <!-- Charitable -->
+      <div style="border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:16px;">
+        <div style="font-size:0.8rem;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:14px;">🙏 Charitable Contributions</div>
+        <div class="grid-3">
+          <div>
+            <label>Cash Donations ($) <span style="color:var(--muted);font-size:0.72rem">up to 60% of AGI</span></label>
+            <input type="number" id="charityCash" placeholder="0" oninput="calcTaxes()">
+          </div>
+          <div>
+            <label>Non-Cash Donations (clothes, goods) ($) <span style="color:var(--muted);font-size:0.72rem">FMV at time of donation</span></label>
+            <input type="number" id="charityNonCash" placeholder="0" oninput="calcTaxes()">
+          </div>
+          <div>
+            <label>Donor-Advised Fund / Stock Gifts ($)</label>
+            <input type="number" id="charityDAF" placeholder="0" oninput="calcTaxes()">
+          </div>
+        </div>
+      </div>
+
+      <!-- Investment / Business -->
+      <div style="border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:16px;">
+        <div style="font-size:0.8rem;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:14px;">💼 Investment &amp; Business Losses</div>
+        <div class="grid-3">
+          <div>
+            <label>Investment Interest Expense ($)</label>
+            <input type="number" id="investInt" placeholder="0" oninput="calcTaxes()">
+          </div>
+          <div>
+            <label>Net Investment Income ($) <span style="color:var(--muted);font-size:0.72rem">caps investment-interest deduction</span></label>
+            <input type="number" id="netInvestmentIncome" placeholder="0" oninput="calcTaxes()">
+          </div>
+          <div>
+            <label>Unreimbursed Employee Expenses ($) <span style="color:var(--muted);font-size:0.72rem">CA only (suspended federally)</span></label>
+            <input type="number" id="employeeExp" placeholder="0" oninput="calcTaxes()">
+          </div>
+        </div>
+      </div>
+
+      <!-- Itemized Total Preview -->
+      <div class="result-box" id="itemizedPreview"></div>
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div id="taxResults"></div>
+</section>
+
+<!-- ============================
+     SECTION 5: SCENARIO PLANNER
+     ============================ -->
+<section id="scenario" class="section">
+  <div class="section-header">
+    <h2>Future <span style="color:var(--gold)">Scenario Planner</span></h2>
+    <p>Model hopeful income changes, spending shifts, and how much more room you create each month.</p>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h3>Income Assumptions</h3>
+      <div class="grid-2">
+        <div>
+          <label>Scenario Start Year</label>
+          <input type="number" id="scenarioStartYear" oninput="calcScenario()">
+        </div>
+        <div>
+          <label>Tax Assumption</label>
+          <div class="result-box" style="padding:12px 16px">
+            <div class="result-row"><span class="key">Baseline Effective Rate</span><span class="value" id="scenarioTaxRate">30.0%</span></div>
+          </div>
+        </div>
+        <div>
+          <label>Your Future Gross Income ($/yr)</label>
+          <input type="number" id="scenarioMyGross" placeholder="180000" oninput="calcScenario()">
+        </div>
+        <div>
+          <label>Spouse Future Gross Income ($/yr)</label>
+          <input type="number" id="scenarioSpouseGross" placeholder="120000" oninput="calcScenario()">
+        </div>
+        <div>
+          <label>Your Future Net Income ($/mo) <span style="color:var(--muted);font-size:0.72rem">optional override</span></label>
+          <input type="number" id="scenarioMyNet" placeholder="9000" oninput="calcScenario()">
+        </div>
+        <div>
+          <label>Spouse Future Net Income ($/mo) <span style="color:var(--muted);font-size:0.72rem">optional override</span></label>
+          <input type="number" id="scenarioSpouseNet" placeholder="6000" oninput="calcScenario()">
+        </div>
+        <div>
+          <label>Future Bonus / Commission ($/yr gross)</label>
+          <input type="number" id="scenarioBonusGross" placeholder="25000" oninput="calcScenario()">
+        </div>
+        <div>
+          <label>Future Side Income ($/yr gross)</label>
+          <input type="number" id="scenarioSideGross" placeholder="12000" oninput="calcScenario()">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Monthly Changes</h3>
+      <div class="alert alert-info mb-16">
+        Use positive numbers for spending/saving you expect to add. Use negative numbers for costs you expect to remove.
+      </div>
+      <div class="grid-2">
+        <div>
+          <label>Fixed Costs Change ($/mo)</label>
+          <input type="number" id="scenarioFixedDelta" placeholder="-500" oninput="calcScenario()">
+        </div>
+        <div>
+          <label>Investments Change ($/mo)</label>
+          <input type="number" id="scenarioInvestDelta" placeholder="1500" oninput="calcScenario()">
+        </div>
+        <div>
+          <label>Savings Change ($/mo)</label>
+          <input type="number" id="scenarioSavingsDelta" placeholder="500" oninput="calcScenario()">
+        </div>
+        <div>
+          <label>Guilt-Free Change ($/mo)</label>
+          <input type="number" id="scenarioFunDelta" placeholder="250" oninput="calcScenario()">
+        </div>
+        <div style="grid-column:1 / -1">
+          <label>Extra Retirement Contribution in Future Plan ($/mo)</label>
+          <input type="number" id="scenarioRetirementBoost" placeholder="2000" oninput="calcScenario()">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Scenario Output</h3>
+    <div id="scenarioResults">
+      <div class="alert alert-info">Enter future income or spending changes above to compare your current plan against a hopeful future plan.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================
+     SECTION 6: GOAL PLANNER
+     ============================ -->
+<section id="goals" class="section">
+  <div class="section-header">
+    <h2>Goal <span style="color:var(--gold)">Planning</span></h2>
+    <p>Track named milestones, funding pace, and whether your monthly contributions are enough to hit each deadline.</p>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h3>Goals</h3>
+      <div class="alert alert-info mb-16">
+        Add the goals that matter most right now. Use a target month to turn each one into a required monthly funding pace.
+      </div>
+      <div id="goalsList"></div>
+      <button class="btn btn-outline btn-sm mt-16" onclick="addGoal()">+ Add Goal</button>
+    </div>
+
+    <div class="card">
+      <h3>Funding Summary</h3>
+      <div id="goalsSummary">
+        <div class="alert alert-info">Add at least one goal to see monthly funding targets and pacing.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Goal Outlook</h3>
+    <div id="goalsResults">
+      <div class="alert alert-info">Goal funding details will appear here after you enter at least one target.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================
+     SECTION 7: RETIREMENT PLANNER
+     ============================ -->
+<section id="retirement" class="section">
+  <div class="section-header">
+    <h2>Retirement <span style="color:var(--gold)">Path to 55</span></h2>
+    <p>Default target: $5,000,000 by age 55. For a 1990 birth year, that target year is 2045.</p>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h3>Target Settings</h3>
+      <div class="grid-2">
+        <div>
+          <label>Birth Year</label>
+          <input type="number" id="retirementBirthYear" oninput="calcRetirement()">
+        </div>
+        <div>
+          <label>Retirement Age</label>
+          <input type="number" id="retirementAge" oninput="calcRetirement()">
+        </div>
+        <div>
+          <label>Target Nest Egg ($)</label>
+          <input type="number" id="retirementTarget" oninput="calcRetirement()">
+        </div>
+        <div>
+          <label>Target Dollar Basis</label>
+          <select id="retirementTargetBasis" onchange="calcRetirement()">
+            <option value="future" selected>Future dollars at retirement</option>
+            <option value="today">Today’s purchasing power</option>
+          </select>
+        </div>
+        <div>
+          <label>Expected Annual Return (%)</label>
+          <input type="number" id="retirementReturn" min="-99" max="100" step="0.1" oninput="calcRetirement()">
+        </div>
+        <div>
+          <label>Inflation Assumption (%)</label>
+          <input type="number" id="retirementInflation" min="-99" max="100" step="0.1" oninput="calcRetirement()">
+        </div>
+        <div>
+          <label>Current Balance Basis</label>
+          <select id="retirementIncludeTaxable" onchange="calcRetirement()">
+            <option value="no" selected>Retirement Accounts Only</option>
+            <option value="yes">Include Taxable Investments</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Contribution Assumptions</h3>
+      <div class="alert alert-info mb-16">
+        Leave these blank to use the dashboard's derived estimates from current tax inputs, current investing, and your scenario retirement boost.
+      </div>
+      <div class="grid-2">
+        <div>
+          <label>Current Monthly Retirement Contribution ($/mo) <span style="color:var(--muted);font-size:0.72rem">optional override</span></label>
+          <input type="number" id="retirementCurrentContribution" placeholder="Auto" oninput="calcRetirement()">
+        </div>
+        <div>
+          <label>Future Monthly Retirement Contribution ($/mo) <span style="color:var(--muted);font-size:0.72rem">optional override</span></label>
+          <input type="number" id="retirementFutureContribution" placeholder="Auto from scenario" oninput="calcRetirement()">
+        </div>
+      </div>
+      <div class="result-box" style="margin-top:16px">
+        <div class="result-row"><span class="key">Scenario Start Year</span><span class="value" id="retirementScenarioStart">—</span></div>
+        <div class="result-row"><span class="key">Derived Current Monthly</span><span class="value" id="retirementDerivedCurrent">$0</span></div>
+        <div class="result-row"><span class="key">Derived Future Monthly</span><span class="value" id="retirementDerivedFuture">$0</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Retirement Projection</h3>
+    <div id="retirementResults">
+      <div class="alert alert-info">Retirement projections will appear here once the target settings are loaded.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================
+     SECTION 8: VACATION PLANNER
+     ============================ -->
+<section id="vacation" class="section">
+  <div class="section-header">
+    <h2>Vacation <span style="color:var(--gold)">Points Planner</span></h2>
+    <p>Plan dream trips using your credit card points, miles, and sign-up bonuses</p>
+  </div>
+
+  <!-- Destination + Trip Info -->
+  <div class="card">
+    <h3>🌍 Dream Destination</h3>
+    <div class="grid-3">
+      <div>
+        <label>Destination</label>
+        <input type="text" id="destination" placeholder="e.g., Tokyo, Maldives, Paris" oninput="updateVacation()">
+      </div>
+      <div>
+        <label>Travel Month</label>
+        <select id="travelMonth" onchange="updateVacation()">
+          <option value="">Select month...</option>
+          <option>January</option><option>February</option><option>March</option>
+          <option>April</option><option>May</option><option>June</option>
+          <option>July</option><option>August</option><option>September</option>
+          <option>October</option><option>November</option><option>December</option>
+        </select>
+      </div>
+      <div>
+        <label>Number of Travelers</label>
+        <input type="number" id="travelers" placeholder="2" min="1" oninput="updateVacation()">
+      </div>
+    </div>
+    <div class="grid-3 mt-16">
+      <div>
+        <label>Trip Duration (nights)</label>
+        <input type="number" id="tripNights" placeholder="7" oninput="updateVacation()">
+      </div>
+      <div>
+        <label>Travel Class</label>
+        <select id="travelClass" onchange="updateVacation()">
+          <option value="economy">Economy</option>
+          <option value="premium">Premium Economy</option>
+          <option value="business">Business Class</option>
+          <option value="first">First Class</option>
+        </select>
+      </div>
+      <div>
+        <label>Est. Cash Cost ($) <span style="color:var(--muted);font-size:0.73rem">optional</span></label>
+        <input type="number" id="cashCost" placeholder="5000" oninput="updateVacation()">
+      </div>
+    </div>
+  </div>
+
+  <!-- Points Inventory -->
+  <div class="card">
+    <div class="flex-between mb-16">
+      <h3>💳 Your Points &amp; Miles Inventory</h3>
+      <button class="btn btn-outline btn-sm" onclick="addPoints()">+ Add Program</button>
+    </div>
+    <div id="pointsInventory">
+      <div class="alert alert-info">Add your current points balances from each loyalty program you have.</div>
+    </div>
+    <div id="pointsSummary" style="margin-top:16px;"></div>
+  </div>
+
+  <!-- Trip Analysis -->
+  <div class="card" id="tripAnalysisCard">
+    <h3>✈️ Trip Analysis</h3>
+    <div id="tripAnalysis">
+      <div class="alert alert-info">Enter your destination and points inventory above to see your options.</div>
+    </div>
+  </div>
+
+  <!-- Credit Card Recommendations -->
+  <div class="card">
+    <h3>🎯 Official Issuer Offer Links</h3>
+    <p style="color:var(--muted);font-size:0.83rem;margin-bottom:16px;">Offers, fees, eligibility, and transfer partners change frequently. This dashboard does not rank or quote live card offers; review current terms directly with each issuer.</p>
+    <div id="ccRecommendations"></div>
+  </div>
+</section>
+
+<!-- ============================
+     SECTION 8: EXPORT
+     ============================ -->
+<section id="export" class="section">
+  <div class="section-header">
+    <h2>Excel <span style="color:var(--gold)">Export</span></h2>
+    <p>Download the live dashboard data as an Excel-compatible workbook with separate sheets for each planner.</p>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h3>Workbook Export</h3>
+      <div class="alert alert-info">
+        This export includes current values from Overview, Budget, Net Worth, Tax Planner, Scenario, Retirement, and Vacation.
+      </div>
+      <div class="result-box">
+        <div class="result-row"><span class="key">File Format</span><span class="value">Excel XML Workbook</span></div>
+        <div class="result-row"><span class="key">Sheets</span><span class="value">Overview, Budget, Net Worth, Taxes, Scenario, Retirement, Vacation</span></div>
+        <div class="result-row"><span class="key">Snapshot Type</span><span class="value">Live dashboard state</span></div>
+      </div>
+      <div class="flex-end">
+        <button class="btn btn-outline" onclick="openSection('overview')">Back to Overview</button>
+        <button class="btn btn-gold" onclick="downloadExcelWorkbook()">Download Excel Export</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>What Gets Exported</h3>
+      <div class="result-box">
+        <div class="result-row"><span class="key">Overview</span><span class="value">Top-line financial snapshot</span></div>
+        <div class="result-row"><span class="key">Budget</span><span class="value">All budget categories and totals</span></div>
+        <div class="result-row"><span class="key">Net Worth</span><span class="value">Assets, liabilities, and history</span></div>
+        <div class="result-row"><span class="key">Taxes</span><span class="value">Current inputs plus estimated balances</span></div>
+        <div class="result-row"><span class="key">Scenario</span><span class="value">Future income and budget comparison</span></div>
+        <div class="result-row"><span class="key">Retirement</span><span class="value">Age-55 target projection and gaps</span></div>
+        <div class="result-row"><span class="key">Vacation</span><span class="value">Trip assumptions and points balances</span></div>
+      </div>
+      <div class="alert alert-warn" style="margin-top:12px">
+        Excel may show a compatibility prompt because this is an XML workbook rather than `.xlsx`. It opens normally in Excel.
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Local Snapshot</h3>
+    <div class="alert alert-info">
+      Auto-save keeps your latest dashboard edits unencrypted in this browser. A JSON snapshot is also plaintext; store it like a sensitive financial document.
+    </div>
+    <div class="flex-end">
+      <button class="btn btn-outline" onclick="clearSavedSnapshot()">Reset Saved State</button>
+      <button class="btn btn-outline" onclick="triggerSnapshotImport()">Import JSON Snapshot</button>
+      <button class="btn btn-gold" onclick="downloadJsonSnapshot()">Download JSON Snapshot</button>
+    </div>
+    <input type="file" id="snapshotImportInput" accept=".json,application/json" style="display:none" onchange="importJsonSnapshot(event)">
+    <div id="snapshotStatus" class="alert alert-info" style="margin-top:12px">
+      Local auto-save is enabled for this browser.
+    </div>
+  </div>
+</section>
+
+</main>
+</div>
+
+<!-- ========== MODALS ========== -->
+<div id="modal" aria-hidden="true" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:999;display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px);">
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:28px;width:440px;max-width:95vw;" id="modalContent"></div>
+</div>
+
+<script type="module" src="./assets/scripts/dashboard/app.mjs?v=20260710"></script>
+</body>
+</html>

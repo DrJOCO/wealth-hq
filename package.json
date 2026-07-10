@@ -1,0 +1,10 @@
+{
+  "name": "wealth-hq",
+  "private": true,
+  "scripts": {
+    "lint": "node ./scripts/lint.mjs",
+    "privacy:check": "node ./scripts/privacy-check.mjs",
+    "test": "node --test",
+    "check": "npm run lint && npm run privacy:check && npm test"
+  }
+}
